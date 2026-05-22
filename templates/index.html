@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>When and Where to Exchange</title>
+
+    <style>
+
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        header{
+            background-color: #1f2937;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .contenedor{
+            width: 90%;
+            margin: auto;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        .tarjeta{
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .equipo{
+            background-color: white;
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .equipo h2{
+            margin-top: 0;
+        }
+
+        .stickers{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sticker{
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .gris{
+            background-color: #6b7280;
+        }
+
+        .verde{
+            background-color: #16a34a;
+        }
+
+        .rojo{
+            background-color: #dc2626;
+        }
+
+        .boton{
+            background-color: #1f2937;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        input{
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            box-sizing: border-box;
+        }
+
+        .tabs{
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab{
+            flex: 1;
+        }
+
+        .evento{
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        #crearCuenta{
+            display: none;
+        }
+
+        #sistema{
+            display: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>When and Where to Exchange</h1>
+
+    <p>Control de estampitas y eventos de intercambio</p>
+
+</header>
+
+<div class="contenedor">
+
+    <div id="loginPanel" class="tarjeta">
+
+        <div class="tabs">
+
+            <button class="boton tab" onclick="mostrarLogin()">
+                Iniciar sesión
+            </button>
+
+            <button class="boton tab" onclick="mostrarCrearCuenta()">
+                Crear cuenta
+            </button>
+
+        </div>
+
+        <div id="iniciarSesion">
+
+            <h2>Iniciar sesión</h2>
+
+            <input type="text" id="loginUsuario" placeholder="Nombre de usuario">
+
+            <input type="password" id="loginPassword" placeholder="Contraseña">
+
+            <button class="boton" onclick="iniciarSesion()">
+                Entrar
+            </button>
+
+        </div>
+
+        <div id="crearCuenta">
+
+            <h2>Crear cuenta</h2>
+
+            <input type="text" id="nuevoUsuario" placeholder="Nombre de usuario">
+
+            <input type="password" id="nuevoPassword" placeholder="Contraseña">
+
+            <button class="boton" onclick="crearCuenta()">
+                Crear usuario
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="sistema">
+
+        <div class="tarjeta">
+
+            <h2 id="nombreUsuario"></h2>
+
+            <button class="boton" onclick="cerrarSesion()">
+                Cerrar sesión
+            </button>
+
+        </div>
+
+        <div class="tarjeta">
+
+            <h2>Crear evento de intercambio</h2>
+
+            <input type="text" id="tituloEvento" placeholder="Título del evento">
+
+            <input type="text" id="latitudEvento" placeholder="Latitud">
+
+            <input type="text" id="longitudEvento" placeholder="Longitud">
+
+            <input type="date" id="fechaEvento">
+
+            <input type="time" id="horaEvento">
+
+            <button class="boton" onclick="crearEvento()">
+                Crear evento
+            </button>
+
+        </div>
+
+        <div class="tarjeta">
+
+            <h2>Próximos eventos</h2>
+
+            <div id="listaEventos"></div>
+
+        </div>
+
+        <div id="album"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const album = [
+
+        {
+            nombre: "FWC - Especiales",
+            estampitas: ["00", "1", "2", "3", "4"]
+        },
+
+        {
+            nombre: "FWC - Balón y países",
+            estampitas: ["5", "6", "7", "8"]
+        },
+
+        {
+            nombre: "FWC - Historia",
+            estampitas: ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]
+        },
+
+        { nombre: "México", estampitas: generarEstampitas(1,20) },
+        { nombre: "Sudáfrica", estampitas: generarEstampitas(1,20) },
+        { nombre: "República de Corea", estampitas: generarEstampitas(1,20) },
+        { nombre: "Chequia", estampitas: generarEstampitas(1,20) },
+        { nombre: "Canadá", estampitas: generarEstampitas(1,20) },
+        { nombre: "Bosnia y Herzegovina", estampitas: generarEstampitas(1,20) },
+        { nombre: "Qatar", estampitas: generarEstampitas(1,20) },
+        { nombre: "Suiza", estampitas: generarEstampitas(1,20) },
+        { nombre: "Brasil", estampitas: generarEstampitas(1,20) },
+        { nombre: "Marruecos", estampitas: generarEstampitas(1,20) },
+        { nombre: "Haití", estampitas: generarEstampitas(1,20) },
+        { nombre: "Escocia", estampitas: generarEstampitas(1,20) },
+        { nombre: "EE. UU.", estampitas: generarEstampitas(1,20) },
+        { nombre: "Paraguay", estampitas: generarEstampitas(1,20) },
+        { nombre: "Australia", estampitas: generarEstampitas(1,20) },
+        { nombre: "Turquía", estampitas: generarEstampitas(1,20) },
+        { nombre: "Alemania", estampitas: generarEstampitas(1,20) },
+        { nombre: "Curazao", estampitas: generarEstampitas(1,20) },
+        { nombre: "Costa de Marfil", estampitas: generarEstampitas(1,20) },
+        { nombre: "Ecuador", estampitas: generarEstampitas(1,20) },
+        { nombre: "Países Bajos", estampitas: generarEstampitas(1,20) },
+        { nombre: "Japón", estampitas: generarEstampitas(1,20) },
+        { nombre: "Suecia", estampitas: generarEstampitas(1,20) },
+        { nombre: "Túnez", estampitas: generarEstampitas(1,20) },
+        { nombre: "Bélgica", estampitas: generarEstampitas(1,20) },
+        { nombre: "Egipto", estampitas: generarEstampitas(1,20) },
+        { nombre: "Irán", estampitas: generarEstampitas(1,20) },
+        { nombre: "Nueva Zelanda", estampitas: generarEstampitas(1,20) },
+        { nombre: "España", estampitas: generarEstampitas(1,20) },
+        { nombre: "Cabo Verde", estampitas: generarEstampitas(1,20) },
+        { nombre: "Arabia Saudita", estampitas: generarEstampitas(1,20) },
+        { nombre: "Uruguay", estampitas: generarEstampitas(1,20) },
+        { nombre: "Francia", estampitas: generarEstampitas(1,20) },
+        { nombre: "Senegal", estampitas: generarEstampitas(1,20) },
+        { nombre: "Irak", estampitas: generarEstampitas(1,20) },
+        { nombre: "Noruega", estampitas: generarEstampitas(1,20) },
+        { nombre: "Argentina", estampitas: generarEstampitas(1,20) },
+        { nombre: "Argelia", estampitas: generarEstampitas(1,20) },
+        { nombre: "Austria", estampitas: generarEstampitas(1,20) },
+        { nombre: "Jordania", estampitas: generarEstampitas(1,20) },
+        { nombre: "Portugal", estampitas: generarEstampitas(1,20) },
+        { nombre: "RD del Congo", estampitas: generarEstampitas(1,20) },
+        { nombre: "Uzbekistán", estampitas: generarEstampitas(1,20) },
+        { nombre: "Colombia", estampitas: generarEstampitas(1,20) },
+        { nombre: "Inglaterra", estampitas: generarEstampitas(1,20) },
+        { nombre: "Croacia", estampitas: generarEstampitas(1,20) },
+        { nombre: "Ghana", estampitas: generarEstampitas(1,20) },
+        { nombre: "Panamá", estampitas: generarEstampitas(1,20) },
+
+        {
+            nombre: "CC - Coca-Cola",
+            estampitas: generarEstampitas(1,14)
+        }
+
+    ];
+
+    let usuarioActual = "";
+
+    function generarEstampitas(inicio, fin){
+
+        const lista = [];
+
+        for(let i = inicio; i <= fin; i++){
+
+            lista.push(String(i));
+
+        }
+
+        return lista;
+
+    }
+
+    function mostrarLogin(){
+
+        document.getElementById("iniciarSesion").style.display = "block";
+
+        document.getElementById("crearCuenta").style.display = "none";
+
+    }
+
+    function mostrarCrearCuenta(){
+
+        document.getElementById("iniciarSesion").style.display = "none";
+
+        document.getElementById("crearCuenta").style.display = "block";
+
+    }
+
+    async function crearCuenta(){
+
+        const usuario =
+            document.getElementById("nuevoUsuario").value.trim();
+
+        const password =
+            document.getElementById("nuevoPassword").value.trim();
+
+        const respuesta = await fetch("/crear-cuenta", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                usuario,
+                password
+            })
+
+        });
+
+        const datos = await respuesta.json();
+
+        alert(datos.mensaje);
+
+    }
+
+    async function iniciarSesion(){
+
+        const usuario =
+            document.getElementById("loginUsuario").value.trim();
+
+        const password =
+            document.getElementById("loginPassword").value.trim();
+
+        const respuesta = await fetch("/login", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                usuario,
+                password
+            })
+
+        });
+
+        const datos = await respuesta.json();
+
+        if(!respuesta.ok){
+
+            alert(datos.mensaje);
+
+            return;
+
+        }
+
+        usuarioActual = usuario;
+
+        localStorage.setItem(
+            "usuarioActual",
+            usuario
+        );
+
+        document.getElementById("loginPanel").style.display = "none";
+
+        document.getElementById("sistema").style.display = "block";
+
+        document.getElementById("nombreUsuario").innerText =
+            "Bienvenido, " + usuario;
+
+        cargarAlbum();
+
+        cargarEventos();
+
+    }
+
+    function cerrarSesion(){
+
+        localStorage.removeItem("usuarioActual");
+
+        location.reload();
+
+    }
+
+    async function crearEvento(){
+
+        const titulo =
+            document.getElementById("tituloEvento").value.trim();
+
+        const latitud =
+            document.getElementById("latitudEvento").value.trim();
+
+        const longitud =
+            document.getElementById("longitudEvento").value.trim();
+
+        const fecha =
+            document.getElementById("fechaEvento").value;
+
+        const hora =
+            document.getElementById("horaEvento").value;
+
+        const respuesta = await fetch("/crear-evento", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                usuario: usuarioActual,
+                titulo,
+                latitud,
+                longitud,
+                fecha,
+                hora
+            })
+
+        });
+
+        const datos = await respuesta.json();
+
+        alert(datos.mensaje);
+
+        cargarEventos();
+
+    }
+
+    async function cargarEventos(){
+
+        const respuesta =
+            await fetch("/eventos");
+
+        const eventos =
+            await respuesta.json();
+
+        const contenedor =
+            document.getElementById("listaEventos");
+
+        contenedor.innerHTML = "";
+
+        eventos.forEach(evento => {
+
+            const tarjeta =
+                document.createElement("div");
+
+            tarjeta.className = "evento";
+
+            tarjeta.innerHTML = `
+                <h3>${evento.titulo}</h3>
+
+                <p><strong>Usuario:</strong> ${evento.usuario}</p>
+
+                <p><strong>Fecha:</strong> ${evento.fecha}</p>
+
+                <p><strong>Hora:</strong> ${evento.hora}</p>
+
+                <p><strong>Latitud:</strong> ${evento.latitud}</p>
+
+                <p><strong>Longitud:</strong> ${evento.longitud}</p>
+            `;
+
+            contenedor.appendChild(tarjeta);
+
+        });
+
+    }
+
+    function crearId(nombre, numero){
+
+        return usuarioActual + "-" + nombre + "-" + numero;
+
+    }
+
+    async function cargarAlbum(){
+
+        const respuesta =
+            await fetch("/obtener-estampitas/" + usuarioActual);
+
+        const progreso =
+            await respuesta.json();
+
+        const mapaEstados = {};
+
+        progreso.forEach(item => {
+
+            mapaEstados[item.estampita_id] =
+                item.estado;
+
+        });
+
+        const contenedorAlbum =
+            document.getElementById("album");
+
+        contenedorAlbum.innerHTML = "";
+
+        album.forEach(seccion => {
+
+            const tarjeta =
+                document.createElement("div");
+
+            tarjeta.className = "equipo";
+
+            const titulo =
+                document.createElement("h2");
+
+            titulo.textContent = seccion.nombre;
+
+            const stickers =
+                document.createElement("div");
+
+            stickers.className = "stickers";
+
+            seccion.estampitas.forEach(numero => {
+
+                const boton =
+                    document.createElement("button");
+
+                const id =
+                    crearId(seccion.nombre, numero);
+
+                const estado =
+                    mapaEstados[id] || "gris";
+
+                boton.className =
+                    "sticker " + estado;
+
+                boton.textContent =
+                    numero;
+
+                boton.addEventListener("click", () => {
+
+                    cambiarEstado(boton, id);
+
+                });
+
+                stickers.appendChild(boton);
+
+            });
+
+            tarjeta.appendChild(titulo);
+
+            tarjeta.appendChild(stickers);
+
+            contenedorAlbum.appendChild(tarjeta);
+
+        });
+
+    }
+
+    async function cambiarEstado(sticker, id){
+
+        let estado = "gris";
+
+        if(sticker.classList.contains("gris")){
+
+            sticker.classList.remove("gris");
+
+            sticker.classList.add("verde");
+
+            estado = "verde";
+
+        }else if(sticker.classList.contains("verde")){
+
+            sticker.classList.remove("verde");
+
+            sticker.classList.add("rojo");
+
+            estado = "rojo";
+
+        }else{
+
+            sticker.classList.remove("rojo");
+
+            sticker.classList.add("gris");
+
+            estado = "gris";
+
+        }
+
+        await fetch("/guardar-estampita", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                usuario: usuarioActual,
+                estampita_id: id,
+                estado: estado
+            })
+
+        });
+
+    }
+
+    const usuarioGuardado =
+        localStorage.getItem("usuarioActual");
+
+    if(usuarioGuardado){
+
+        usuarioActual = usuarioGuardado;
+
+        document.getElementById("loginPanel").style.display = "none";
+
+        document.getElementById("sistema").style.display = "block";
+
+        document.getElementById("nombreUsuario").innerText =
+            "Bienvenido, " + usuarioGuardado;
+
+        cargarAlbum();
+
+        cargarEventos();
+
+    }
+
+</script>
+
+</body>
+</html>
